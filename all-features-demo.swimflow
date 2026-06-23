@@ -1,0 +1,220 @@
+// ============================================================================
+// SWIMFLOW COMPLETE FEATURE DEMONSTRATION
+// ============================================================================
+// This template showcases ALL available Swimflow DSL features
+// Version: 0.1.0
+
+// ----------------------------------------------------------------------------
+// 1. DIAGRAM DECLARATION with inline options
+// ----------------------------------------------------------------------------
+diagram "Complete Feature Showcase" {
+  theme light                    // Options: light, dark
+  compactMode false              // Compress lane width to fit content
+  coloredNodes true              // Use complementary colors for nodes
+  showColumnGuides true          // Display vertical column guides
+  laneHeight 100                 // Custom lane height in pixels
+  nodeSize medium                // Options: small (120×50), medium (160×60), large (200×70)
+  columnSpacing 10               // Spacing between columns
+}
+
+// Alternative: Standalone options block (use one or the other)
+// options {
+//   theme dark
+//   laneHeight 120
+// }
+
+// ----------------------------------------------------------------------------
+// 2. DESCRIPTION (optional documentation)
+// ----------------------------------------------------------------------------
+description "Complete demonstration of all Swimflow DSL features including node notations, flows, notes, windows, and boxes"
+
+// ----------------------------------------------------------------------------
+// 3. LANE DECLARATIONS
+// ----------------------------------------------------------------------------
+// Basic lane
+lane user { label "User" color blue }
+
+// Lane with custom label and color
+lane frontend { label "Frontend Application" color green }
+
+// All available colors demonstrated
+lane backend { label "Backend API" color purple }
+lane database { label "Database Layer" color amber }
+lane external { label "External Service" color red }
+lane monitoring { label "Monitoring" color cyan }
+
+// ----------------------------------------------------------------------------
+// 4. NODE DECLARATIONS - Three notation styles
+// ----------------------------------------------------------------------------
+
+// STYLE 1: LONGHAND (most explicit)
+// Syntax: node <id> in <lane> at <column> "Label"
+node start in user at 10 "User Action"
+node click in user at 20 "Click Button"
+
+// STYLE 2: SHORTHAND with explicit column
+// Syntax: node <lane>.<id> at <column> "Label"
+node frontend.receive at 20 "Receive Request"
+node frontend.validate at 30 "Validate Input"
+node frontend.render at 70 "Render Response"
+
+// STYLE 3: SHORTHAND with explicit column (for proper flow connections)
+// Syntax: node <lane>.<id> at <column> "Label"
+node backend.auth at 30 "Authenticate"
+node backend.process at 40 "Process Logic"
+node backend.transform at 50 "Transform Data"
+node backend.respond at 60 "Send Response"
+
+// Nodes without labels (uses ID as label)
+node database.query at 40
+node database.save at 50
+node database.commit at 60
+
+// External service nodes
+node external.api at 45 "External API Call"
+node external.webhook at 55 "Webhook Trigger"
+
+// Monitoring nodes
+node monitoring.log at 35 "Log Event"
+node monitoring.alert at 65 "Send Alert"
+
+// ----------------------------------------------------------------------------
+// 5. FLOW DECLARATIONS - All arrow types and styles
+// ----------------------------------------------------------------------------
+
+// ARROW TYPES:
+// -> : Forward arrow (left to right)
+flow start -> click
+
+// <- : Backward arrow (right to left)
+flow click <- receive
+
+// <-> : Bidirectional arrows
+flow receive <-> validate
+
+// -- : No arrows (plain line)
+flow validate -- auth
+
+// FLOW STYLES:
+// solid (default)
+flow auth -> process style solid
+
+// dashed
+flow process -> query style dashed
+
+// dotted
+flow query -> api style dotted
+
+// FLOW LABELS with positions:
+flow api -> save label "Success" position start
+flow save -> transform label "Data Ready" position middle
+flow transform -> respond label "Complete" position end
+
+// Complex flows
+flow respond -> render style dashed label "Return to UI"
+flow process -> log style dotted label "Audit Trail"
+flow save -> alert style solid label "Notify" position middle
+flow webhook -> commit style dashed
+
+// ----------------------------------------------------------------------------
+// 6. NOTE DECLARATIONS
+// ----------------------------------------------------------------------------
+// Notes can be placed above or below nodes
+
+note above start "User initiates the workflow"
+note below click "Triggers frontend validation"
+note above auth "JWT token verification"
+note below query "Read from primary database"
+note above api "Third-party API integration"
+note below save "Transaction begins here"
+note above alert "Critical event notification"
+
+// ----------------------------------------------------------------------------
+// 7. WINDOW DECLARATIONS (Grouping regions)
+// ----------------------------------------------------------------------------
+// Windows group specific lanes and columns with a labeled region
+
+window frontend_layer {
+  from column 20 to 30
+  lanes frontend
+  label "Frontend Layer"
+}
+
+window backend_processing {
+  from column 30 to 60
+  lanes backend, database, external
+  label "Backend Processing"
+}
+
+window monitoring_layer {
+  from column 30 to 70
+  lanes monitoring
+  label "Observability Layer"
+}
+
+// ----------------------------------------------------------------------------
+// 8. BOX DECLARATIONS (Highlighting sections)
+// ----------------------------------------------------------------------------
+// Boxes highlight column ranges with bounding boxes
+
+// SINGLE COLUMN BOX
+box initialization {
+  column 10
+  lanes user
+  style solid
+  label "Initialization"
+  color blue
+}
+
+// COLUMN RANGE (new syntax without "from")
+box authentication {
+  column 30 to 40
+  lanes backend, database
+  style dashed
+  label "Authentication Phase"
+  color green
+}
+
+// LANE RANGE (spans from one lane to another)
+box data_processing {
+  column 40 to 60
+  lanes database to external
+  style dotted
+  label "Data Processing"
+  color purple
+}
+
+// SPANS ALL LANES
+box completion {
+  column 70
+  lanes all
+  style solid
+  label "Completion"
+  color amber
+}
+
+// TRADITIONAL SYNTAX (still supported)
+box monitoring_box {
+  from column 35 to 65
+  lanes monitoring
+  style dotted
+  label "Monitoring Window"
+  color cyan
+}
+
+// ----------------------------------------------------------------------------
+// 9. AVAILABLE COLORS REFERENCE
+// ----------------------------------------------------------------------------
+// Reds: red, orange, amber, rose, pink, fuchsia
+// Yellows/Greens: yellow, lime, green, emerald, teal
+// Blues: cyan, sky, blue, indigo, violet, purple
+// Neutrals: gray, slate, none
+
+// ----------------------------------------------------------------------------
+// 10. COMMENTS
+// ----------------------------------------------------------------------------
+// Single-line comments start with //
+// They can appear on their own line or at the end of statements
+// Multi-line comments are NOT supported
+
+// End of feature demonstration

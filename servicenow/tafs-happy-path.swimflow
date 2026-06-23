@@ -1,0 +1,66 @@
+// IBM Turbonomic ARM for ServiceNow - Happy Path Scenario
+// Action approved and executed successfully
+
+diagram "TAFS: Action Approval - Happy Path" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color blue {
+Scenario: Action is automatically approved and executed
+  Given Turbonomic identifies a resource optimization opportunity
+  When the action is generated and sent to ServiceNow
+  And the approval policy allows automatic approval
+  Then the action is approved and executed successfully
+  And the result is reported back to Turbonomic
+}
+
+// Define actors as lanes
+lane turbonomic { label "Turbonomic ARM" color green }
+lane servicenow { label "ServiceNow" color orange }
+lane approver { label "Approver" color blue }
+lane target { label "Target System" color purple }
+
+// States and transitions
+node turbonomic.detect at 10 "Detect Opportunity"
+node turbonomic.generate at 20 "Generate Action"
+node turbonomic.send at 30 "Send to ServiceNow"
+
+node servicenow.receive at 30 "Receive Action"
+node servicenow.create at 40 "Create Change Request"
+node servicenow.evaluate at 50 "Evaluate Policy"
+node servicenow.approve at 60 "Auto-Approve"
+node servicenow.schedule at 70 "Schedule Execution"
+node servicenow.execute at 80 "Execute Change"
+node servicenow.complete at 90 "Mark Complete"
+
+node approver.notify at 60 "Notification Sent"
+
+node target.apply at 80 "Apply Change"
+node target.verify at 90 "Verify Change"
+
+node turbonomic.receive at 90 "Receive Result"
+node turbonomic.update at 100 "Update State"
+
+// Flows showing the happy path
+flow detect -> generate
+flow generate -> send
+flow send -> receive
+flow receive -> create
+flow create -> evaluate
+flow evaluate -> approve label "Policy: Auto-approve"
+flow approve -> notify style dashed
+flow approve -> schedule
+flow schedule -> execute
+flow execute -> apply
+flow apply -> verify
+flow verify -> complete
+flow complete -> receive
+flow receive -> update
+
+note above detect "ARM monitors resources"
+note above evaluate "Check approval policy"
+note above execute "Change window opens"
+note above update "Action marked SUCCEEDED"

@@ -1,0 +1,51 @@
+// My Workflow - Based on process sketch
+// This diagram shows a multi-lane workflow with cross-lane interactions
+
+diagram "My Workflow" {
+  theme light
+  coloredNodes true
+  compactMode true
+  nodeSize medium
+}
+
+// Define lanes matching the sketch
+lane laneA { label "Lane A" color red }
+lane laneB { label "Lane B" color red }
+lane laneC { label "Lane C" color blue }
+lane laneD { label "Lane D" color green }
+
+// Lane A nodes (top lane)
+node laneA.sizeA at 30 "SizeA"
+node laneA.sizeB at 60 "SizeB"
+
+// Lane B nodes
+node laneB.start at 10 "Start"
+
+// Lane C nodes (blue lane)
+node laneC.stepA at 20 "StepA"
+node laneC.stepB at 40 "StepB"
+node laneC.stepC at 70 "StepC"
+
+// Lane D nodes (green lane)
+node laneD.green1 at 20 "Green1"
+node laneD.green2 at 50 "Green2"
+
+// Flows based on the sketch
+// Red arrows (from Lane B and Lane A)
+flow start -> stepA style solid
+flow start -> sizeA style solid
+flow sizeA -> stepB style solid
+
+// Blue arrows (from Lane C)
+flow stepA -> green1 style solid
+flow stepB -> green2 style solid
+flow sizeB -> stepC style solid
+
+// Green arrow (from Lane D)
+flow green2 -> stepC style solid
+
+// Notes to explain the workflow
+note above start "Workflow initiates here"
+note above sizeA "Size calculation A"
+note above sizeB "Size calculation B"
+note above green2 "Processing completes before final step"

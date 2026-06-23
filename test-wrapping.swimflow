@@ -1,0 +1,25 @@
+// Test file for node size options and text wrapping
+description "Testing node sizes and text wrapping functionality"
+
+options {
+  theme dark
+  coloredNodes true
+  nodeSize medium
+}
+
+lane Frontend { color blue }
+lane Backend { color green }
+lane Database { color purple }
+
+node Frontend.start "Start Application Process"
+node Frontend.validate "Validate User Input Data"
+node Backend.process "Process Business Logic Rules"
+node Backend.auth "Authenticate and Authorize User"
+node Database.query "Execute Complex Database Query"
+node Database.store "Store Results in Database"
+
+flow start -> validate
+flow validate -> process
+flow process -> auth
+flow auth -> query
+flow query -> store

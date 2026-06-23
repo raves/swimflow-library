@@ -1,0 +1,120 @@
+// Scenario 6: No Terraform Integration - Automate in Turbo + ServiceNow CR for Drift
+
+diagram "No Terraform Integration - Automate in Turbo + ServiceNow Drift" {
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define lanes
+lane turbonomic { label "Turbonomic" color green }
+lane servicenow { label "ServiceNow" color red }
+lane developer { label "Developer" color blue }
+lane terraform { label "Terraform" color purple }
+lane vm { label "AWS EC2 VM" color gray }
+
+// VM and Turbonomic monitoring
+node vm.running at 10 "Workload Running"
+node turbonomic.monitor at 10 "Continuous Monitoring"
+node turbonomic.action at 20 "Generate Scaling Action"
+node turbonomic.notarget at 30 "No Terraform Target"
+node turbonomic.policy at 40 "Configure Policy"
+node turbonomic.execute at 50 "Execute Action"
+
+// VM resized by Turbo
+node vm.resized at 50 "VM Resized by Turbo"
+node vm.optimized at 60 "Optimized State"
+node vm.drift at 70 "Drift Created"
+
+// Turbonomic detects drift
+node turbonomic.detectdrift at 70 "Detect Drift"
+node turbonomic.createcr at 80 "Create ServiceNow CR"
+
+// ServiceNow CR for drift
+node servicenow.cr at 80 "New Change Request"
+node servicenow.document at 90 "Document Drift"
+node servicenow.details at 100 "Add Details"
+node servicenow.flag at 110 "Flag as Code Debt"
+node servicenow.assign at 120 "Assign to Developer"
+
+// Developer remediation
+node developer.review at 120 "Review Drift CR"
+node developer.access at 130 "Access Terraform Code"
+node developer.updatetf at 140 "Update .tf Files"
+node developer.variables at 150 "Update Variables"
+node developer.commit at 160 "Commit Changes"
+
+// Terraform validation
+node terraform.validate at 170 "Validate State"
+node terraform.aligned at 180 "State Aligned"
+
+// Close CR
+node developer.updatecr at 190 "Update CR"
+node servicenow.close at 200 "Close CR"
+node servicenow.document at 210 "Update Documentation"
+
+// Continue monitoring
+node turbonomic.continue at 220 "Continue Monitoring"
+node vm.aligned at 220 "Aligned State"
+
+// Flows
+flow running -> monitor
+flow monitor -> action label "Opportunity Found"
+flow action -> notarget
+flow notarget -> policy label "No IaC Integration"
+flow policy -> execute label "Automate Actions"
+flow execute -> resized label "Direct Scaling"
+flow resized -> optimized
+flow optimized -> drift label "Infrastructure != Code"
+flow drift -> detectdrift
+flow detectdrift -> createcr label "Drift Detected"
+flow createcr -> cr
+flow cr -> document label "Remediation Needed"
+flow document -> details label "Current vs Code State"
+flow details -> flag label "Old vs New instance_type"
+flow flag -> assign label "Technical Debt"
+flow assign -> review
+flow review -> access label "Evaluate Drift"
+flow access -> updatetf label "Open Repository"
+flow updatetf -> variables label "Modify instance_type"
+flow variables -> commit label "Adjust Configuration"
+flow commit -> validate label "Push Changes"
+flow validate -> aligned label "terraform plan"
+flow aligned -> updatecr label "No Changes Needed"
+flow updatecr -> close label "Document Remediation"
+flow close -> document label "Mark as Remediated"
+flow document -> continue label "Code Aligned"
+flow continue -> aligned
+
+// Boxes for phases
+box automation {
+  column 10 to 60
+  lanes turbonomic to vm
+  label "Turbonomic Automation (No IaC Integration)"
+  style solid
+  color green
+}
+
+box drift {
+  column 70 to 120
+  lanes turbonomic to servicenow
+  label "Drift Detection & CR Creation"
+  style dashed
+  color red
+}
+
+box remediation {
+  column 120 to 180
+  lanes developer to terraform
+  label "Code Remediation"
+  style solid
+  color blue
+}
+
+box closure {
+  column 190 to 220
+  lanes developer to vm
+  label "CR Closure & Alignment"
+  style dotted
+  color purple
+}

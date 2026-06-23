@@ -1,0 +1,56 @@
+// Demonstration of Vertical Flow Label Positioning
+// Shows top/bottom positioning for vertical flows
+
+diagram "Vertical Flow Label Positioning" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color blue {
+For vertical flows (same column, different lanes):
+- position top: Label on the LEFT side of the line
+- position bottom: Label on the RIGHT side of the line (default)
+- position start: Label near the START node (top)
+- position end: Label near the END node (bottom)
+- position middle: Label in the MIDDLE (right side)
+}
+
+lane ui { label "User Interface" color blue }
+lane api { label "API Layer" color green }
+lane db { label "Database" color purple }
+lane cache { label "Cache" color amber }
+
+// Vertical flows in column 10
+node ui.a at 10 "UI Start"
+node api.b at 10 "API Process"
+node db.c at 10 "DB Query"
+node cache.d at 10 "Cache Check"
+
+// Vertical flows in column 20 (for comparison)
+node ui.e at 20 "UI Display"
+node api.f at 20 "API Format"
+node db.g at 20 "DB Fetch"
+
+// Vertical flows in column 30
+node ui.h at 30 "UI Submit"
+node api.i at 30 "API Validate"
+node db.j at 30 "DB Save"
+
+// Column 10: Demonstrate top/bottom positioning
+flow a -> b label "Top Position" position top
+flow b -> c label "Bottom Position" position bottom
+
+// Column 20: Demonstrate start/middle/end positioning
+flow e -> f label "Start" position start
+flow f -> g label "End" position end
+
+// Column 30: Mix of positions
+flow h -> i label "Middle" position middle
+flow i -> j label "Top" position top
+
+// Horizontal flow for reference
+flow a -> e label "Horizontal" position middle
+flow b -> f
+flow c -> g

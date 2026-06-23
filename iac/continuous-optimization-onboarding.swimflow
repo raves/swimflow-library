@@ -1,0 +1,221 @@
+// Continuous Optimization Platform - Onboarding and Adoption Workflow
+
+diagram "Continuous Optimization Platform - Onboarding & Adoption" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color green {
+Scenario: Platform team enables Continuous Optimization, app teams onboard, and teams monitor value
+  Given Platform team has deployed Turbonomic with Continuous Optimization capabilities
+  And Platform team has prepared onboarding documentation and Terraform modules
+  When Platform team announces CO availability to application teams
+  Then App teams (DevOps) onboard by updating their VCS repositories with CO configuration
+  And Deployments automatically call Turbonomic for optimization decisions
+  And SREs monitor performance metrics to validate optimization effectiveness
+  And FinOps monitor cost metrics to validate cost reduction
+  And Successful app teams share their experiences virally with other teams
+  And The cycle repeats as more teams adopt CO
+}
+
+// Define actors as lanes
+lane platform { label "Platform Team" color purple }
+lane appteam1 { label "App Team 1 (DevOps)" color blue }
+lane vcs { label "Version Control (Git)" color orange }
+lane terraform { label "Terraform/IaC" color violet }
+lane deployment { label "Deployment Pipeline" color cyan }
+lane turbonomic { label "Turbonomic CO" color green }
+lane sre { label "SRE Team" color indigo }
+lane finops { label "FinOps Team" color amber }
+lane appteam2 { label "App Team 2 (DevOps)" color sky }
+
+// Platform team preparation and announcement
+node platform.prepare at 10 "Prepare CO Platform"
+node platform.docs at 20 "Create Onboarding Docs"
+node platform.modules at 30 "Publish TF Modules"
+node platform.announce at 40 "Announce CO Availability"
+node platform.support at 80 "Provide Support"
+node platform.metrics at 120 "Track Adoption Metrics"
+
+// App Team 1 onboarding
+node appteam1.receive at 40 "Receive Announcement"
+node appteam1.review at 50 "Review Documentation"
+node appteam1.decide at 60 "Decide to Onboard"
+node appteam1.branch at 70 "Create Feature Branch"
+node appteam1.code at 80 "Add CO Configuration"
+node appteam1.pr at 90 "Submit Pull Request"
+node appteam1.merge at 100 "Merge to Main"
+node appteam1.monitor at 130 "Monitor Results"
+node appteam1.share at 140 "Share Success Story"
+
+// VCS workflow
+node vcs.repo at 70 "Repository"
+node vcs.review at 90 "Code Review"
+node vcs.merged at 100 "Code Merged"
+
+// Terraform/IaC changes
+node terraform.detect at 100 "Detect Changes"
+node terraform.plan at 105 "Terraform Plan"
+node terraform.apply at 110 "Terraform Apply"
+node terraform.deployed at 115 "CO Config Deployed"
+
+// Deployment with CO integration
+node deployment.trigger at 115 "Deployment Triggered"
+node deployment.call at 120 "Call Turbonomic API"
+node deployment.receive at 125 "Receive Optimization"
+node deployment.apply at 130 "Apply Optimization"
+node deployment.complete at 135 "Deployment Complete"
+
+// Turbonomic CO operations
+node turbonomic.ready at 10 "CO Platform Ready"
+node turbonomic.analyze at 120 "Analyze Workload"
+node turbonomic.decide at 122 "Generate Decision"
+node turbonomic.respond at 125 "Return Optimization"
+node turbonomic.track at 135 "Track Performance"
+node turbonomic.report at 145 "Generate Reports"
+
+// SRE monitoring
+node sre.baseline at 115 "Establish Baseline"
+node sre.monitor at 135 "Monitor Performance"
+node sre.analyze at 140 "Analyze Metrics"
+node sre.validate at 145 "Validate Improvements"
+node sre.approve at 150 "Approve CO Value"
+
+// FinOps monitoring
+node finops.baseline at 115 "Establish Cost Baseline"
+node finops.monitor at 135 "Monitor Costs"
+node finops.analyze at 140 "Analyze Savings"
+node finops.validate at 145 "Validate ROI"
+node finops.approve at 150 "Approve CO Value"
+
+// App Team 2 viral adoption
+node appteam2.hear at 140 "Hear Success Story"
+node appteam2.interest at 150 "Express Interest"
+node appteam2.start at 160 "Begin Onboarding"
+
+// Main workflow flows - Platform preparation
+flow prepare -> docs label "Document"
+flow docs -> modules label "Package"
+flow modules -> announce label "Communicate"
+flow announce -> receive
+flow announce -> ready label "Enable" style dashed
+
+// App Team 1 onboarding flow
+flow receive -> review label "Read Docs"
+flow review -> decide label "Evaluate"
+flow decide -> branch label "Start Work"
+flow branch -> repo
+flow repo -> code
+flow code -> pr label "Commit Changes"
+flow pr -> review label "Request Review"
+flow review -> merge label "Approve"
+flow merge -> merged
+flow merged -> detect
+
+// Terraform workflow
+flow detect -> plan label "Preview"
+flow plan -> apply label "Execute"
+flow apply -> deployed label "Configure CO"
+flow deployed -> trigger
+
+// Deployment with CO
+flow trigger -> call label "Request Optimization"
+flow call -> analyze
+flow analyze -> decide label "Evaluate Workload"
+flow decide -> respond label "Provide Decision"
+flow respond -> receive
+flow receive -> apply label "Apply Settings"
+flow apply -> complete
+flow complete -> track
+
+// Monitoring flows
+flow deployed -> baseline label "Set Baseline" style dashed
+flow deployed -> baseline label "Set Cost Baseline" style dashed
+flow complete -> monitor label "Observe"
+flow complete -> monitor label "Track Costs"
+flow track -> analyze label "Collect Data"
+flow track -> analyze label "Collect Data"
+flow analyze -> validate
+flow analyze -> validate
+flow validate -> approve label "Confirm Value"
+flow validate -> approve label "Confirm Savings"
+flow track -> report label "Aggregate"
+
+// Support and feedback
+flow code -> support label "Ask Questions" style dotted
+flow approve -> monitor label "Continue Monitoring" style dashed
+flow approve -> monitor label "Continue Monitoring" style dashed
+
+// Viral sharing
+flow monitor -> share label "Document Success"
+flow share -> hear
+flow hear -> interest label "Learn More"
+flow interest -> start label "Onboard"
+flow start -> announce label "Use Same Docs" style dashed
+flow report -> metrics label "Track Adoption"
+
+// Cross-team collaboration
+flow approve -> share label "Validate Success" style dotted
+flow approve -> share label "Validate Success" style dotted
+
+// Workflow phases with boxes
+box preparation {
+  column 10 to 40
+  lanes platform to turbonomic
+  style solid
+  label "Platform Preparation & Announcement"
+  color purple
+}
+
+box onboarding {
+  column 50 to 100
+  lanes appteam1 to terraform
+  style solid
+  label "App Team Onboarding (VCS + Terraform)"
+  color blue
+}
+
+box integration {
+  column 105 to 135
+  lanes terraform to turbonomic
+  style solid
+  label "CO Integration & Deployment"
+  color green
+}
+
+box validation {
+  column 135 to 150
+  lanes sre to finops
+  style solid
+  label "Performance & Cost Validation"
+  color amber
+}
+
+box viral {
+  column 140 to 160
+  lanes appteam1 to appteam2
+  style dashed
+  label "Viral Adoption & Sharing"
+  color sky
+}
+
+// Annotations
+note above prepare "Platform team sets up\nCO infrastructure"
+note above docs "Create guides, examples,\nand Terraform modules"
+note above announce "Email, Slack, wiki\nannouncement to teams"
+note above review "DevOps reviews\nonboarding steps"
+note above code "Add CO provider config\nto Terraform code"
+note above pr "Standard code review\nprocess"
+note above apply "Terraform deploys\nCO configuration"
+note above call "Deployment requests\noptimization decisions"
+note above decide "Turbonomic analyzes\nworkload requirements"
+note above respond "Returns optimized\nresource settings"
+note above monitor "SRE tracks latency,\nthroughput, errors"
+note above monitor "FinOps tracks spend,\nsavings, efficiency"
+note above validate "Confirm performance\nimproved or maintained"
+note above validate "Confirm costs reduced\nwithout risk"
+note above share "Share metrics, learnings\nin team channels"
+note above hear "Other teams see\nsuccess stories"
+note above start "New team begins\nonboarding process"

@@ -1,0 +1,105 @@
+// Scenario 2: Terraform Target + Webhooks + GitLab Issue (Manual Processing)
+
+diagram "Terraform Target + Webhooks + GitLab Issue" {
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define lanes
+lane turbonomic { label "Turbonomic" color green }
+lane terraform { label "Terraform" color purple }
+lane webhook { label "Webhook" color cyan }
+lane gitlab { label "GitLab" color orange }
+lane developer { label "Developer" color blue }
+lane vm { label "AWS EC2 VM" color gray }
+
+// VM and Turbonomic monitoring
+node vm.running at 10 "Workload Running"
+node turbonomic.detect at 10 "Detect Optimization"
+node turbonomic.action at 20 "Generate Scaling Action"
+node turbonomic.target at 30 "Add Terraform Target"
+node turbonomic.identify at 40 "Identify Repository"
+node turbonomic.trigger at 50 "Trigger Webhook"
+
+// Webhook processing
+node webhook.process at 50 "Process Action Data"
+node webhook.extract at 60 "Extract Repo Info"
+node webhook.call at 70 "Call GitLab API"
+
+// GitLab issue creation
+node gitlab.create at 70 "Create Issue"
+node gitlab.details at 80 "Add Action Details"
+node gitlab.context at 90 "Add Terraform Context"
+node gitlab.assign at 100 "Assign to Team"
+
+// Developer review
+node developer.review at 100 "Review Issue"
+node developer.decision at 110 "Decision Point"
+node developer.manual at 120 "Manual Code Change"
+node developer.commit at 130 "Commit Changes"
+
+// Terraform apply
+node terraform.apply at 140 "Apply Configuration"
+
+// VM optimized
+node vm.resized at 140 "VM Resized"
+node vm.optimized at 150 "Optimized State"
+
+// GitLab close
+node gitlab.close at 150 "Close Issue"
+
+// Flows
+flow running -> detect
+flow detect -> action label "Opportunity Found"
+flow action -> target
+flow target -> identify label "Discover IaC Resources"
+flow identify -> trigger label "Extract Repo Context"
+flow trigger -> process
+flow process -> extract label "Parse Payload"
+flow extract -> call label "Identify Repository"
+flow call -> create
+flow create -> details label "New Issue"
+flow details -> context label "Current vs Recommended"
+flow context -> assign label "Link .tf Files"
+flow assign -> review
+flow review -> decision label "Evaluate"
+flow decision -> manual label "Implement Change"
+flow manual -> commit label "Update instance_type"
+flow commit -> apply label "Push Changes"
+flow apply -> resized label "terraform apply"
+flow resized -> optimized
+flow optimized -> close label "Mark Resolved"
+
+// Boxes for phases
+box discovery {
+  column 10 to 40
+  lanes turbonomic to vm
+  label "Discovery & Identification"
+  style solid
+  color green
+}
+
+box notification {
+  column 50 to 100
+  lanes webhook to gitlab
+  label "Webhook & Issue Creation"
+  style dashed
+  color cyan
+}
+
+box manual {
+  column 100 to 130
+  lanes developer
+  label "Manual Review & Implementation"
+  style solid
+  color blue
+}
+
+box execution {
+  column 140 to 150
+  lanes terraform to vm
+  label "Terraform Apply & Closure"
+  style solid
+  color purple
+}

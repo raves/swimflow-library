@@ -1,0 +1,210 @@
+// IBM Turbonomic ARM - Product Walkthrough (30-Day Trial)
+// Based on: https://www.ibm.com/docs/en/tarm/8.18.x?topic=started-product-walkthrough
+
+diagram "Turbonomic Product Walkthrough - Trial User Journey" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color blue {
+Scenario: 30-day trial user journey through Turbonomic setup and optimization
+  Given a user signs up for a 30-day trial from IBM website or AWS marketplace
+  When they log in to the Turbonomic user interface
+  Then they see the trial banner, product tour, and getting started pages
+  And they connect their cloud services (AWS, Azure, GCP, Kubernetes, etc.)
+  And within 20-30 minutes, Turbonomic analyzes their environment
+  And they can start taking optimization actions
+  And they can automate actions, park resources, and track value
+  And they can contact Technical Sales for advanced features
+}
+
+// Define actors as lanes
+lane user { label "Trial User" color blue }
+lane turbonomic { label "Turbonomic Platform" color green }
+lane cloud { label "Cloud/Container Platform" color purple }
+lane billing { label "Billing Services" color amber }
+
+// Trial signup and initial setup
+node user.signup at 10 "Sign Up for 30-Day Trial"
+node user.login at 20 "Log In to UI"
+node user.review at 30 "Review Trial Banner & Tour"
+node user.watch at 40 "Watch Product Video"
+
+node turbonomic.ready at 20 "Platform Ready"
+node turbonomic.display at 30 "Display Getting Started"
+node turbonomic.guide at 40 "Provide Product Tour"
+
+// Connect cloud service (Step 1)
+node user.connect at 50 "Connect Cloud Service"
+node user.verify at 60 "Verify Connection"
+
+node cloud.auth at 50 "Authenticate"
+node cloud.discover at 60 "Discover Resources"
+
+node turbonomic.receive at 60 "Receive Platform Data"
+node turbonomic.analyze at 70 "Analyze Environment (20-30 min)"
+node turbonomic.build at 80 "Build Dashboard"
+
+// Billing setup
+node billing.setup at 70 "Connect Billing Services"
+node billing.verify at 80 "Validate Billing Data"
+
+// Take first action (Step 2)
+node user.review_dashboard at 90 "Review Dashboard"
+node user.first_action at 100 "Take First Action"
+
+node turbonomic.recommend at 90 "Generate Recommendations"
+node turbonomic.execute at 100 "Execute Action"
+node turbonomic.monitor at 110 "Monitor Results"
+
+node cloud.apply at 100 "Apply Optimization"
+node cloud.verify at 110 "Verify Changes"
+
+// Take more actions (Step 3)
+node user.more_actions at 120 "Take More Actions"
+node user.automate at 130 "Enable Automation"
+
+node turbonomic.continuous at 120 "Continuous Optimization"
+node turbonomic.auto_execute at 130 "Auto-Execute Actions"
+
+// Park resources (Step 4)
+node user.configure_parking at 140 "Configure Parking"
+node user.park at 150 "Park Idle Resources"
+
+node turbonomic.identify at 140 "Identify Idle Resources"
+node turbonomic.schedule at 150 "Schedule Parking"
+
+node cloud.stop at 150 "Stop Resources"
+node cloud.save at 160 "Save Costs"
+
+// Review value (Step 5)
+node user.review_value at 170 "Review Performance & Savings"
+
+node turbonomic.track at 170 "Track Improvements"
+node turbonomic.report at 180 "Generate Value Report"
+
+// Contact sales (Step 6)
+node user.contact at 190 "Contact Technical Sales"
+node user.explore at 200 "Explore Advanced Features"
+
+node turbonomic.demo at 190 "Provide Personalized Demo"
+node turbonomic.license at 200 "Discuss Licensing Options"
+
+// Flows - Trial signup and setup
+flow signup -> login label "Trial Activated"
+flow login -> ready
+flow ready -> display
+flow display -> review
+flow review -> guide
+flow guide -> watch
+
+// Flows - Connect cloud service
+flow watch -> connect label "Step 1: Connect"
+flow connect -> auth
+flow auth -> discover
+flow discover -> receive
+flow receive -> verify
+flow verify -> analyze
+flow analyze -> build
+
+// Flows - Billing
+flow discover -> setup label "Setup Billing"
+flow setup -> verify
+flow verify -> build
+
+// Flows - First action
+flow build -> recommend label "Step 2: First Action"
+flow recommend -> review_dashboard
+flow review_dashboard -> first_action
+flow first_action -> execute
+flow execute -> apply
+flow apply -> verify
+flow verify -> monitor
+
+// Flows - More actions
+flow monitor -> continuous label "Step 3: More Actions"
+flow continuous -> more_actions
+flow more_actions -> automate
+flow automate -> auto_execute
+
+// Flows - Parking
+flow automate -> configure_parking label "Step 4: Park Resources"
+flow configure_parking -> identify
+flow identify -> park
+flow park -> schedule
+flow schedule -> stop
+flow stop -> save
+
+// Flows - Review value
+flow save -> track label "Step 5: Review Value"
+flow track -> review_value
+flow review_value -> report
+
+// Flows - Contact sales
+flow report -> contact label "Step 6: Contact Sales"
+flow contact -> demo
+flow demo -> explore
+flow explore -> license
+
+// Boxes to highlight key phases
+box trial_setup {
+  column 10 to 40
+  lanes user to turbonomic
+  style solid
+  label "Trial Setup & Onboarding"
+  color blue
+}
+
+box connection {
+  column 50 to 80
+  lanes user to billing
+  style dashed
+  label "Step 1: Connect Cloud Services"
+  color purple
+}
+
+box optimization {
+  column 90 to 130
+  lanes user to cloud
+  style solid
+  label "Steps 2-3: Take Actions & Automate"
+  color green
+}
+
+box cost_savings {
+  column 140 to 160
+  lanes user to cloud
+  style dashed
+  label "Step 4: Park Resources & Save"
+  color amber
+}
+
+box value_tracking {
+  column 170 to 180
+  lanes user to turbonomic
+  style solid
+  label "Step 5: Review Value"
+  color teal
+}
+
+box sales {
+  column 190 to 200
+  lanes user to turbonomic
+  style dotted
+  label "Step 6: Technical Sales"
+  color indigo
+}
+
+// Notes for key information
+note above signup "IBM website or AWS marketplace"
+note above review "Trial banner shows days remaining"
+note above connect "AWS, Azure, GCP, K8s, OpenShift, Dynatrace, AppDynamics, New Relic, Datadog, Instana"
+note above analyze "20-30 minutes to complete"
+note above setup "Ensure all billing services connected"
+note above first_action "Visit sandbox: try.turbonomic.io/app/"
+note above automate "Comply with SLAs, improve efficiency"
+note above park "Stop idle resources after hours"
+note above review_value "Track performance & cost savings"
+note above contact "Get personalized walkthrough"

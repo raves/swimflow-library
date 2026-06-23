@@ -1,0 +1,92 @@
+// Demonstration of Bounding Box Feature
+// Boxes highlight column ranges to group related workflow sections
+
+diagram "Software Deployment Pipeline" {
+  columnSpacing 10
+  theme light
+  compactMode true
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define lanes
+lane dev { label "Development" color blue }
+lane qa { label "QA/Testing" color green }
+lane staging { label "Staging" color amber }
+lane prod { label "Production" color red }
+
+// Development phase (columns 10-20)
+node dev.code at 10 "Write Code"
+node dev.review at 20 "Code Review"
+node qa.unit at 20 "Unit Tests"
+
+// Build & Test phase (columns 30-40)
+node dev.build at 30 "Build"
+node qa.integration at 30 "Integration Tests"
+node qa.security at 40 "Security Scan"
+node staging.deploy_stg at 40 "Deploy to Staging"
+
+// Validation phase (columns 50-60)
+node qa.e2e at 50 "E2E Tests"
+node staging.smoke at 50 "Smoke Tests"
+node qa.perf at 60 "Performance Tests"
+node staging.validate at 60 "Validation"
+
+// Production phase (columns 70-80)
+node prod.deploy at 70 "Deploy to Prod"
+node prod.monitor at 80 "Monitor"
+node prod.verify at 80 "Verify"
+
+// Flows
+flow code -> review
+flow review -> build
+flow review -> unit
+flow build -> integration
+flow integration -> security
+flow security -> deploy_stg
+flow deploy_stg -> e2e
+flow deploy_stg -> smoke
+flow e2e -> perf
+flow smoke -> validate
+flow perf -> deploy
+flow validate -> deploy
+flow deploy -> monitor
+flow deploy -> verify
+
+// Box 1: Development Zone (spans all lanes, columns 10-20)
+box development {
+  column 10 to 20
+  lanes all
+  style solid
+  label "Development Zone"
+}
+
+// Box 2: CI/CD Pipeline (lane range, columns 30-40)
+box cicd {
+  column 30 to 40
+  lanes dev to staging
+  style dashed
+  label "CI/CD Pipeline"
+}
+
+// Box 3: Testing & Validation (columns 50-60)
+box testing {
+  column 50 to 60
+  lanes qa to staging
+  style dotted
+  label "Testing & Validation"
+}
+
+// Box 4: Production Deployment (single lane, columns 70-80)
+box production {
+  column 70 to 80
+  lanes prod
+  style solid
+  label "Production Deployment"
+}
+
+// Notes
+note above code "Developers commit code"
+note below security "Automated security checks"
+note above deploy "Blue-green deployment"
+note below verify "Health checks & metrics"

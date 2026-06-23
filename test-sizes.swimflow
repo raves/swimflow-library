@@ -1,0 +1,18 @@
+diagram "Simple Example" {
+  description "Comparing small, medium, and large node sizes"
+  theme light
+  coloredNodes true
+}
+
+lane Small { color blue }
+lane Medium { color green }
+lane Large { color purple }
+
+node Small.a "Small Node Size Test"
+node Small.xxx "other node"
+node Small.yyy at 5 "new node"
+node Medium.b "Medium Node Size Test"
+node Large.c "Large Node Size Test with Very Long Label"
+
+flow a -> b
+flow b -> c

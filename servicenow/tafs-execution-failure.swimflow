@@ -1,0 +1,81 @@
+// IBM Turbonomic ARM for ServiceNow - Execution Failure and Rollback
+
+diagram "TAFS: Execution Failure with Rollback" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color red {
+Scenario: Action execution fails and requires rollback
+  Given an approved action is being executed
+  When the execution fails on the target system
+  Then ServiceNow detects the failure
+  And initiates an automatic rollback procedure
+  And notifies the change manager and Turbonomic
+  And Turbonomic marks the action as FAILED
+  And logs the failure reason for analysis
+}
+
+// Define actors as lanes
+lane turbonomic { label "Turbonomic ARM" color green }
+lane servicenow { label "ServiceNow" color orange }
+lane changeManager { label "Change Manager" color blue }
+lane target { label "Target System" color purple }
+
+// States and transitions
+node turbonomic.generate at 10 "Generate Action"
+node turbonomic.send at 20 "Send to ServiceNow"
+
+node servicenow.receive at 20 "Receive Action"
+node servicenow.create at 30 "Create Change Request"
+node servicenow.approve at 40 "Auto-Approve"
+node servicenow.execute at 50 "Execute Change"
+node servicenow.failed at 60 "Execution Failed"
+node servicenow.rollback at 70 "Initiate Rollback"
+node servicenow.restored at 80 "System Restored"
+node servicenow.notify at 90 "Notify Failure"
+node servicenow.close at 100 "Close with Failure"
+
+node changeManager.alert at 90 "Receive Alert"
+node changeManager.investigate at 100 "Investigate Failure"
+
+node target.apply at 50 "Apply Change"
+node target.error at 60 "Error Detected"
+node target.rollback at 70 "Rollback Change"
+node target.verify at 80 "Verify Rollback"
+
+node turbonomic.receive at 90 "Receive Failure"
+node turbonomic.update at 100 "Update State"
+node turbonomic.log at 110 "Log Error Details"
+node turbonomic.analyze at 120 "Analyze Root Cause"
+
+// Flows showing failure and rollback path
+flow generate -> send
+flow send -> receive
+flow receive -> create
+flow create -> approve
+flow approve -> execute
+flow execute -> apply
+flow apply -> error label "Failure"
+flow error -> failed
+flow failed -> rollback
+flow rollback -> rollback
+flow rollback -> verify
+flow verify -> restored
+flow restored -> notify
+flow notify -> alert
+flow notify -> receive
+flow alert -> investigate
+flow receive -> update
+flow update -> log
+flow log -> analyze
+flow restored -> close style dashed
+
+note above apply "VM resize operation"
+note above error "Insufficient resources"
+note above rollback "Automatic rollback"
+note above notify "Incident created"
+note above update "Action marked FAILED"
+note above analyze "Prevent future failures"

@@ -1,0 +1,41 @@
+// Demonstration of shorthand node syntax
+description "Comparing longhand vs shorthand node notation"
+
+options {
+  columnSpacing 10
+  theme dark
+  coloredNodes true
+  compactMode true
+}
+
+// Define lanes
+lane Frontend { color blue }
+lane Backend { color green }
+lane Database { color purple }
+
+// Shorthand with auto-column (simplest form)
+// Columns are automatically assigned: 10, 20, 30, etc.
+node Frontend.start "User Login"
+node Frontend.validate "Validate Form"
+node Frontend.display "Show Dashboard"
+
+// Shorthand with explicit column (more control)
+// Useful when you want specific column placement
+node Backend.auth at 20 "Authenticate"
+node Backend.process at 30 "Process Request"
+node Backend.respond at 40 "Send Response"
+
+// Mix of shorthand with and without labels
+node Database.check at 30 "Check Credentials"
+node Database.store at 40  // Uses 'store' as label
+node Database.log at 50 "Audit Log"
+
+// Flows connecting the nodes
+flow start -> validate
+flow validate -> auth
+flow auth -> check
+flow check -> process
+flow process -> store
+flow store -> respond
+flow respond -> display
+flow process -> log style dotted label "Audit"

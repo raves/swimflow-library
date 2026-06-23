@@ -1,0 +1,44 @@
+// Example with multiline description
+diagram "Scenario: Basic automation, send to Slack, execute natively"
+
+description top color blue {
+Given an automation policy is defined
+And a before non-critical task to trigger a Webhook to post a Slack message
+And an after non-critical task to trigger a Webhook to post a Slack message
+And an execution schedule configured
+When an action is generated
+And it is in the scope of the automation policy
+And no failures are encountered
+Then the following swimlane describes the experience of all participants in the lifecycle of the action
+}
+
+options {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  compactMode true
+}
+
+lane Policy { color blue }
+lane Scheduler { color green }
+lane Executor { color purple }
+lane Slack { color amber }
+
+node Policy.define "Define Policy"
+node Policy.scope "Check Scope"
+node Scheduler.schedule at 20 "Configure Schedule"
+node Scheduler.trigger "Trigger Action"
+node Executor.before at 30 "Before Task"
+node Slack.notify1 at 40 "Send Message"
+node Executor.execute at 50 "Execute Action"
+node Executor.after at 60 "After Task"
+node Slack.notify2 at 60 "Send Message"
+
+flow define -> scope
+flow scope -> schedule
+flow schedule -> trigger
+flow trigger -> before
+flow before -> notify1
+flow notify1 -> execute
+flow execute -> after
+flow after -> notify2

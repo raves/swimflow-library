@@ -1,0 +1,135 @@
+// Turbonomic GitLab Terraform Optimization Workflow
+
+diagram "Turbonomic GitLab Terraform Optimization" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color green {
+Scenario: Turbonomic identifies optimization and triggers GitLab workflow
+  Given Turbonomic is continuously monitoring the environment
+  And Turbonomic is connected to HCP Terraform/TFE
+  And Turbonomic has correlated the deployed resource, the repo of code and the workspace of state
+  When an optimization opportunity is identified
+  Then a Webhook request is sent to GitLab
+  And a GitLab Issue is created in the repository where the resource code resides
+  And the GitLab issue is reviewed by a human
+  And if approved the human makes a code change, PR and merges the change
+  And a pipeline runs on merge to run a terraform apply for the change
+}
+
+// Define actors as lanes
+lane turbonomic { label "Turbonomic" color green }
+lane gitlab { label "GitLab" color orange }
+lane human { label "Human Reviewer" color blue }
+lane terraform { label "HCP Terraform/TFE" color purple }
+lane infrastructure { label "Infrastructure" color gray }
+
+// Turbonomic monitoring and correlation
+node turbonomic.monitor at 10 "Monitor Environment"
+node turbonomic.correlate at 20 "Correlate Resource\nRepo & Workspace"
+node turbonomic.identify at 30 "Identify Optimization"
+node turbonomic.webhook at 40 "Send Webhook"
+node turbonomic.track at 90 "Track Changes"
+node turbonomic.validate at 100 "Validate Optimization"
+
+// GitLab workflow
+node gitlab.receive at 40 "Receive Webhook"
+node gitlab.issue at 50 "Create Issue"
+node gitlab.notify at 60 "Notify Reviewer"
+node gitlab.review at 70 "Issue Under Review"
+node gitlab.pr at 80 "Pull Request Created"
+node gitlab.merge at 85 "Merge to Main"
+node gitlab.pipeline at 90 "Trigger Pipeline"
+node gitlab.complete at 100 "Pipeline Complete"
+
+// Human reviewer actions
+node human.notified at 60 "Receive Notification"
+node human.review at 70 "Review Issue"
+node human.approve at 75 "Approve Optimization"
+node human.code at 80 "Make Code Changes"
+node human.submit at 85 "Submit & Merge PR"
+
+// Terraform execution
+node terraform.detect at 90 "Detect Changes"
+node terraform.plan at 92 "Terraform Plan"
+node terraform.apply at 95 "Terraform Apply"
+node terraform.update at 98 "Update State"
+
+// Infrastructure changes
+node infrastructure.current at 10 "Current State"
+node infrastructure.optimized at 100 "Optimized State"
+
+// Main workflow flows
+flow monitor -> correlate label "Continuous"
+flow correlate -> identify label "Opportunity Found"
+flow identify -> webhook label "Trigger Action"
+flow webhook -> receive
+flow receive -> issue label "Create"
+flow issue -> notify
+flow notify -> notified
+flow notified -> review label "Human Action"
+flow review -> approve label "Decision"
+flow approve -> code
+flow code -> pr label "Submit"
+flow pr -> submit
+flow submit -> merge
+flow merge -> pipeline label "Auto Trigger"
+flow pipeline -> detect
+flow detect -> plan
+flow plan -> apply label "Execute"
+flow apply -> update
+flow update -> complete
+flow complete -> track
+flow track -> validate
+flow validate -> optimized label "Verify"
+
+// Cross-lane connections
+flow current -> monitor label "Monitor"
+flow correlate -> detect label "State Correlation" style dashed
+
+// Workflow phases with boxes
+box monitoring {
+  column 10 to 30
+  lanes turbonomic to infrastructure
+  style solid
+  label "Continuous Monitoring & Correlation"
+  color green
+}
+
+box notification {
+  column 40 to 60
+  lanes turbonomic to human
+  style dashed
+  label "Webhook & Issue Creation"
+  color amber
+}
+
+box approval {
+  column 70 to 85
+  lanes gitlab to human
+  style solid
+  label "Human Review & Code Changes"
+  color blue
+}
+
+box execution {
+  column 90 to 100
+  lanes gitlab to infrastructure
+  style solid
+  label "Terraform Apply & Validation"
+  color purple
+}
+
+// Annotations
+note above monitor "Turbonomic continuously\nmonitors resources"
+note above correlate "Links deployed resources\nto code repos & TF state"
+note above identify "Optimization opportunity\ndetected"
+note above issue "Issue created in\nresource's repo"
+note above review "Human evaluates\nthe optimization"
+note above code "Developer implements\nTerraform changes"
+note above pipeline "CI/CD pipeline\nautomatically triggered"
+note above apply "Terraform applies\ninfrastructure changes"
+note above validate "Turbonomic confirms\noptimization achieved"

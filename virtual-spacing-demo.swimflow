@@ -1,0 +1,54 @@
+// Demonstration of Virtual Column Spacing Feature
+// Use larger column numbers (10, 20, 30) to leave room for future insertions
+
+diagram "Virtual Column Spacing Demo" {
+  theme light
+  coloredNodes true
+  columnSpacing 10  // Normalize columns: 10→1, 20→2, 30→3, etc.
+}
+
+description top color blue {
+Using columnSpacing allows you to use larger increments (10, 20, 30)
+This leaves room to insert new columns later (e.g., 15 between 10 and 20)
+The renderer automatically normalizes them to sequential positions (1, 2, 3)
+}
+
+// Define lanes
+lane frontend { label "Frontend" color blue }
+lane backend { label "Backend" color green }
+lane database { label "Database" color purple }
+
+// Use column numbers with spacing of 10
+// This leaves room for insertions: 11-19 between 10 and 20
+node frontend.start at 10 "User Login"
+node frontend.dashboard at 20 "Dashboard"
+node frontend.profile at 30 "User Profile"
+
+node frontend.new at 16 "new node"
+
+node backend.auth at 20 "Authenticate"
+node backend.data at 30 "Fetch Data"
+node backend.update at 40 "Update Profile"
+
+node database.verify at 20 "Verify Credentials"
+node database.query at 30 "Query User Data"
+node database.save at 40 "Save Changes"
+
+// Now we can easily insert a new step at column 15
+// without renumbering everything!
+node frontend.validate at 15 "Validate Form"
+node backend.check at 15 "Check Session"
+
+// Flows
+flow start -> validate
+flow validate -> dashboard
+flow dashboard -> auth
+flow auth -> verify
+flow verify -> data
+flow data -> query
+flow query -> profile
+flow profile -> update
+flow update -> save
+
+// The diagram will render with columns 1, 2, 3, 4, 5
+// even though we used 10, 15, 20, 30, 40

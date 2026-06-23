@@ -1,0 +1,89 @@
+// Demonstration of Enhanced Box Syntax
+// Shows single column boxes, lane ranges, and "lanes all"
+
+diagram "Box Syntax Enhancements" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color blue {
+New box syntax options:
+- Single column: "column 30" (instead of "from column 30 to 30")
+- Column range: "column 20 to 40" (optional "from")
+- Lane range: "lanes dev to prod" (spans from dev to prod)
+- All lanes: "lanes all" (spans all lanes in diagram)
+}
+
+// Define lanes
+lane dev { label "Development" color blue }
+lane qa { label "QA/Testing" color green }
+lane staging { label "Staging" color amber }
+lane prod { label "Production" color red }
+
+// Nodes across different columns
+node dev.code at 10 "Write Code"
+node dev.build at 20 "Build"
+node dev.deploy at 30 "Deploy Dev"
+
+node qa.test at 20 "Run Tests"
+node qa.verify at 30 "Verify"
+
+node staging.stage at 30 "Stage"
+node staging.smoke at 40 "Smoke Test"
+
+node prod.release at 40 "Release"
+node prod.monitor at 50 "Monitor"
+
+// Flows
+flow code -> build
+flow build -> test
+flow test -> deploy
+flow deploy -> verify
+flow verify -> stage
+flow stage -> smoke
+flow smoke -> release
+flow release -> monitor
+
+// Box 1: Single column box (column 10)
+box development {
+  column 10
+  lanes dev
+  style solid
+  label "Development Phase"
+  color blue
+}
+
+// Box 2: Column range with lane range (column 20 to 30, lanes dev to qa)
+box build_test {
+  column 20 to 30
+  lanes dev to qa
+  style dashed
+  label "Build & Test"
+  color green
+}
+
+// Box 3: Single column spanning all lanes (column 40)
+box deployment {
+  column 40
+  lanes all
+  style dotted
+  label "Deployment"
+  color amber
+}
+
+// Box 4: Traditional syntax still works (from column X to Y)
+box monitoring {
+  from column 50 to 50
+  lanes prod
+  style solid
+  label "Monitoring"
+  color red
+}
+
+// Notes
+note above code "Single column box"
+note above build "Lane range: dev to qa"
+note above stage "Spans all lanes"
+note above monitor "Traditional syntax"

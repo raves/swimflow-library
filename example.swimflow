@@ -1,0 +1,53 @@
+// Swimflow Example Diagram
+// This demonstrates the key features of the Swimflow DSL
+
+diagram "Example" {
+  description "A comprehensive demonstration of Swimflow features"
+  columnSpacing 10
+  //theme dark
+//  compactMode true
+//  coloredNodes true
+//  showColumnGuides true
+//  laneHeight 100
+//  nodeSize small
+}
+
+lane user
+lane turbonomic { color green }
+lane servicenow { color orange }
+lane svc { label "Service" color blue }
+lane new { label "New" color slate }
+lane terraform { color purple }
+
+
+node start in turbonomic at 10 "START"
+node end in turbonomic at 20 "END"
+node process in svc at 10 "PROCESS"
+node turbonomic.ask at 40 "ASK"
+node new in new at 40 "Hello"
+node plan in terraform at 30
+node apply in terraform at 40
+node approve in servicenow at 20 "Approve now and then perhaps"
+node approved in svc at 30
+node approve2 in user at 20
+node approve3 in user at 50
+node user.start2 at 05
+
+
+flow start -> end style dashed label "hello" position middle
+flow start -> process
+flow start -> process  // Simple forward arrow
+flow process -> new style dashed
+flow end -> approve style dotted label "test"
+flow end -> ask  label "Sync"
+flow approve2 -> end style dotted label "yes"
+
+flow approve -> approved
+
+box box1 {
+  column 20 to 40
+  lanes all
+  style dotted
+  label "window"
+  color darkgray
+}

@@ -1,0 +1,13 @@
+diagram "Example" {
+  columnSpacing 10
+}
+
+lane turbonomic { color green }
+lane servicenow { color orange }
+lane appOwner { color purple }
+
+node action in turbonomic at 10
+node on-gen in turbonomic at 20
+
+flow action -> on-gen
+

@@ -1,0 +1,43 @@
+diagram "Basic automation, send to slack, execute natively" {
+  theme light
+  compactMode true
+  coloredNodes true
+}
+
+description { 
+  Given an automation policy is defined 
+  And a before non-critical task to trigger a Webhook to post a Slack message 
+  And an after non-critical task to trigger a Webhook to post a Slack message 
+  And an execution schedule configured When an action is generated 
+  And it is in the scope of the automation policy 
+  And no failures are encountered 
+  Then the following swimlane describes the experience of all participants in the lifecycle of the action
+  }
+
+lane turbo-ui { label "Turbonomic UI" color green }
+lane turbo-action { label "Turbonomic Action" color green }
+lane turbo-auto { label "Turbonomic Automation" color green }
+lane resource { label "Resource" color orange }
+lane slack { label "Slack" color red }
+
+node turbo-ui.visible1 at 2 "Visible"
+node turbo-ui.visible2 at 3 "Visible in action details"
+
+node turbo-action.analysis "Analysis"
+node turbo-action.ready "READY"
+node turbo-action.queued "QUEUED"
+node turbo-action.before "BEFORE_EXEC"
+node turbo-action.progress "IN_PROGRESS"
+node turbo-action.succeeded "SUCCEEDED"
+
+node turbo-auto.aa at 4 "Webhook task"
+node turbo-auto.ab at 6 "Webhook task"
+
+node resource.a at 2 "Size A"
+node resource.b at 5 "Size B"
+
+node slack.a at 2 "Channel Message"
+node slack.b at 6 "Channel Message"
+
+// flow 
+flow analysis -> read

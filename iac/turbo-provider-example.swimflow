@@ -1,0 +1,94 @@
+// Example with multiline description
+diagram "Scenario: Using the Terraform Target and Provider"
+
+description top color blue {
+Given an AWS EC2 VM is managed by Terraform
+And Turbonomic is monitoring the VM
+And the Terraform target has been added to Turbonomic
+And the Turbonomic Provider is being used as a data source for the AWS EC2 VM
+When a Terraform run is performed manually or as part of a CI/CD pipeline
+Then Terraform will use the Turbonomic provider to retrieve the new instance type of the VM from Turbonomic
+And apply the change to the VM
+}
+
+options {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  compactMode true
+}
+
+lane Turbonomic { color green }
+lane Terraform { color purple }
+lane AWS_EC2_VM { label "AWS EC2 VM" color amber }
+
+// Initial state - VM is running and being monitored
+node vm_running in AWS_EC2_VM at 1 "VM Running"
+node monitor in Turbonomic at 1 "Monitor VM"
+
+// Turbonomic analyzes and generates recommendation
+node analyze in Turbonomic at 2 "Analyze Performance"
+node recommend in Turbonomic at 3 "Generate Recommendation"
+
+// Terraform workflow is triggered
+node tf_trigger in Terraform at 4 "Terraform Run Triggered"
+
+// Terraform initializes and queries Turbonomic
+node tf_init in Terraform at 5 "Initialize Provider"
+node tf_query in Terraform at 6 "Query Turbonomic API"
+
+// Turbonomic provides recommendation data
+node provide_data in Turbonomic at 6 "Provide Recommendation"
+
+// Terraform plans and applies changes
+node tf_plan in Terraform at 7 "Generate Plan"
+node tf_apply in Terraform at 8 "Apply Changes"
+
+// AWS EC2 VM is resized
+node vm_resize in AWS_EC2_VM at 8 "Resize Instance"
+node vm_updated in AWS_EC2_VM at 9 "VM Updated"
+
+// Turbonomic verifies the change
+node verify in Turbonomic at 9 "Verify Change"
+node complete in Turbonomic at 10 "Optimization Complete"
+
+// Define flows
+flow monitor -> vm_running label "Monitors"
+flow vm_running -> analyze
+flow analyze -> recommend
+flow recommend -> tf_trigger label "Triggers"
+flow tf_trigger -> tf_init
+flow tf_init -> tf_query
+flow tf_query -> provide_data label "API Call"
+flow provide_data -> tf_plan label "Returns Data"
+flow tf_plan -> tf_apply
+flow tf_apply -> vm_resize label "Applies"
+flow vm_resize -> vm_updated
+flow vm_updated -> verify label "Confirms"
+flow verify -> complete
+
+// Add notes for clarity
+note above monitor "Turbonomic continuously monitors VM metrics"
+note above recommend "Recommends optimal instance type"
+note above tf_trigger "Manual or CI/CD pipeline trigger"
+note above provide_data "Returns recommended instance type via API"
+note above vm_resize "EC2 instance type changed"
+note above complete "Change verified and optimization complete"
+
+// Group the Terraform workflow
+box terraform_workflow {
+  column 4 to 8
+  lanes Terraform
+  label "Terraform Workflow"
+  style dashed
+  color purple
+}
+
+// Highlight the critical integration point
+box integration {
+  column 6 to 6
+  lanes Turbonomic, Terraform
+  label "Provider Integration"
+  style solid
+  color blue
+}

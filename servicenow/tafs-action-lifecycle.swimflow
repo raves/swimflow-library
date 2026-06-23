@@ -1,0 +1,104 @@
+// IBM Turbonomic ARM for ServiceNow - Complete Action Lifecycle
+
+diagram "TAFS: Complete Action Lifecycle with State Transitions" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color green {
+Scenario: Complete lifecycle of a Turbonomic action through all states
+  Given Turbonomic continuously monitors the environment
+  When an optimization opportunity is identified
+  Then an action is generated with state RECOMMENDED
+  And the action is sent to ServiceNow with state PENDING_APPROVAL
+  And upon approval, the state changes to ACCEPTED
+  And during execution, the state is IN_PROGRESS
+  And after successful execution, the state is SUCCEEDED
+  And Turbonomic validates the optimization was achieved
+}
+
+// Define actors as lanes
+lane turbonomic { label "Turbonomic" color green }
+lane servicenow { label "ServiceNow" color orange }
+lane approver { label "Approver" color blue }
+lane target { label "Target System" color purple }
+
+// Action states and transitions
+node turbonomic.monitor at 10 "Monitor Resources"
+node turbonomic.recommend at 20 "RECOMMENDED"
+node turbonomic.pending at 30 "PENDING_APPROVAL"
+node turbonomic.accepted at 60 "ACCEPTED"
+node turbonomic.inprogress at 80 "IN_PROGRESS"
+node turbonomic.succeeded at 100 "SUCCEEDED"
+node turbonomic.validate at 110 "Validate Optimization"
+
+node servicenow.receive at 30 "Receive Action"
+node servicenow.create at 40 "Create Change Request"
+node servicenow.evaluate at 50 "Evaluate Policy"
+node servicenow.approved at 60 "Approved"
+node servicenow.schedule at 70 "Schedule Execution"
+node servicenow.executing at 80 "Executing"
+node servicenow.complete at 100 "Complete"
+
+node approver.notify at 50 "Receive Notification"
+node approver.approve at 60 "Approve Change"
+
+node target.prepare at 70 "Prepare for Change"
+node target.apply at 80 "Apply Change"
+node target.verify at 90 "Verify Change"
+node target.monitor at 100 "Monitor Performance"
+
+// Flows showing complete lifecycle
+flow monitor -> recommend label "Opportunity Found"
+flow recommend -> pending label "Send to ServiceNow"
+flow pending -> receive
+flow receive -> create
+flow create -> evaluate
+flow evaluate -> notify
+flow notify -> approve label "User Action"
+flow approve -> approved
+flow approved -> accepted label "State Update"
+flow accepted -> schedule
+flow schedule -> prepare
+flow prepare -> inprogress label "State Update"
+flow inprogress -> executing
+flow executing -> apply
+flow apply -> verify
+flow verify -> monitor
+flow monitor -> complete
+flow complete -> succeeded label "State Update"
+flow succeeded -> validate
+
+// State transition boxes
+box recommendation {
+  column 10 to 20
+  lanes turbonomic
+  style solid
+  label "RECOMMENDED State"
+  color green
+}
+
+box approval {
+  column 30 to 60
+  lanes turbonomic to approver
+  style dashed
+  label "PENDING_APPROVAL → ACCEPTED"
+  color amber
+}
+
+box execution {
+  column 70 to 100
+  lanes turbonomic to target
+  style solid
+  label "IN_PROGRESS → SUCCEEDED"
+  color blue
+}
+
+note above recommend "Action created"
+note above pending "Awaiting approval"
+note above accepted "Ready for execution"
+note above inprogress "Executing action"
+note above succeeded "Action completed"
+note above validate "Verify optimization achieved"

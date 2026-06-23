@@ -1,0 +1,33 @@
+diagram "Parser Test" {
+  columnSpacing 10
+  theme light
+}
+
+lane a { label "Lane A" color blue }
+lane b { label "Lane B" color green }
+lane c { label "Lane C" color red }
+
+node a.n1 at 10 "Node 1"
+node b.n2 at 20 "Node 2"
+node c.n3 at 30 "Node 3"
+
+flow n1 -> n2
+flow n2 -> n3
+
+box test1 {
+  column 10
+  lanes a
+  label "Single Column"
+}
+
+box test2 {
+  column 20 to 30
+  lanes a to c
+  label "Lane Range"
+}
+
+box test3 {
+  column 10 to 30
+  lanes all
+  label "All Lanes"
+}

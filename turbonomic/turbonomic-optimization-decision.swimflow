@@ -1,0 +1,100 @@
+// Turbonomic Optimization Decision Workflow
+// Shows automated and manual approval paths with execution windows
+
+diagram "Turbonomic Optimization Decision Workflow" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color blue {
+Turbonomic creates optimization decisions that require action.
+Some actions can be automated via native integrations,
+while others require human approval before execution.
+Approved actions execute within a defined time window.
+Rejected actions are marked as failed.
+}
+
+// Define actors as lanes
+lane turbonomic { label "Turbonomic" color green }
+lane integration { label "Native Integration" color cyan }
+lane approver { label "Human Approver" color blue }
+lane execution { label "Execution Layer" color purple }
+
+// Main workflow nodes
+node turbonomic.detect at 10 "Detect Optimization Opportunity"
+node turbonomic.create at 20 "Create Action Decision"
+node turbonomic.evaluate at 30 "Evaluate Action Type"
+
+// Automated path
+node integration.auto at 40 "Automated Action"
+node integration.execute at 50 "Execute via Integration"
+
+// Manual approval path
+node approver.review at 40 "Human Review Required"
+node approver.decision at 50 "Approve or Reject?"
+node approver.approve at 60 "Approved"
+node approver.reject at 60 "Rejected"
+
+// Execution window
+node execution.schedule at 70 "Schedule in Window"
+node execution.execute at 80 "Execute Action"
+node execution.verify at 90 "Verify Execution"
+
+// Final states
+node turbonomic.success at 100 "Action Succeeded"
+node turbonomic.failed at 100 "Action Failed (Rejected)"
+
+// Main flow
+flow detect -> create
+flow create -> evaluate
+
+// Automated path flows
+flow evaluate -> auto label "Can Automate" position middle
+flow auto -> execute
+flow execute -> schedule
+
+// Manual approval path flows
+flow evaluate -> review label "Needs Approval" position middle
+flow review -> decision
+flow decision -> approve label "Approved" position start
+flow decision -> reject label "Rejected" position start
+
+// Approved action continues to execution
+flow approve -> schedule
+
+// Rejected action goes to failed state
+flow reject -> failed style dashed
+
+// Execution window flows
+flow schedule -> execute label "Within Window" position middle
+flow execute -> verify
+flow verify -> success
+
+// Notes explaining key steps
+note above detect "Turbonomic analyzes resources"
+note above evaluate "Check if action can be automated"
+note above auto "Native integration available"
+note above review "Requires human decision"
+note above schedule "Defined execution window"
+note above execute "Action performed in target system"
+note above failed "Marked as rejected"
+
+// Highlight execution window
+box execution_window {
+  column 70 to 90
+  lanes execution
+  label "Execution Window"
+  style dashed
+  color amber
+}
+
+// Highlight decision point
+box decision_point {
+  column 30 to 30
+  lanes turbonomic
+  label "Decision Point"
+  style solid
+  color blue
+}

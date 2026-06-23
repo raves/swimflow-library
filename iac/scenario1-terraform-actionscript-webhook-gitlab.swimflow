@@ -1,0 +1,99 @@
+// Scenario 1: Terraform Target + Action Script API + Webhook + GitLab PR
+
+diagram "Terraform Target + Action Script API + Webhook + GitLab PR" {
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define lanes
+lane turbonomic { label "Turbonomic" color green }
+lane terraform { label "Terraform" color purple }
+lane actionscript { label "Action Script API" color blue }
+lane webhook { label "Webhook" color cyan }
+lane gitlab { label "GitLab" color orange }
+lane vm { label "AWS EC2 VM" color gray }
+
+// VM and Turbonomic monitoring
+node vm.running at 10 "Workload Running"
+node turbonomic.detect at 10 "Detect Optimization"
+node turbonomic.action at 20 "Generate Scaling Action"
+node turbonomic.target at 30 "Add Terraform Target"
+node turbonomic.script at 40 "Action Script Configured"
+node turbonomic.trigger at 50 "Trigger Action Script"
+
+// Action Script API processing
+node actionscript.receive at 50 "Receive Action Request"
+node actionscript.parse at 60 "Parse Terraform Context"
+node actionscript.generate at 70 "Generate Code Changes"
+node actionscript.call at 80 "Call Webhook"
+
+// Webhook forwarding
+node webhook.forward at 80 "Forward to GitLab"
+
+// GitLab workflow
+node gitlab.branch at 90 "Create Branch"
+node gitlab.update at 100 "Update Terraform Files"
+node gitlab.pr at 110 "Raise Pull Request"
+node gitlab.notify at 120 "Notify Team"
+
+// Terraform apply
+node terraform.merge at 130 "PR Merged"
+node terraform.apply at 140 "Apply Configuration"
+
+// VM optimized
+node vm.resized at 140 "VM Resized"
+node vm.optimized at 150 "Optimized State"
+
+// Flows
+flow running -> detect
+flow detect -> action label "Opportunity Found"
+flow action -> target
+flow target -> script label "Discover IaC Resources"
+flow script -> trigger label "API Endpoint Ready"
+flow trigger -> receive
+flow receive -> parse label "Extract Code Context"
+flow parse -> generate
+flow generate -> call label "Prepare Payload"
+flow call -> forward
+flow forward -> branch label "Transmit Changes"
+flow branch -> update
+flow update -> pr label "Modify instance_type"
+flow pr -> notify
+flow notify -> merge label "Team Approves"
+flow merge -> apply
+flow apply -> resized label "terraform apply"
+flow resized -> optimized
+
+// Boxes for phases
+box discovery {
+  column 10 to 40
+  lanes turbonomic to vm
+  label "Discovery & Configuration"
+  style solid
+  color green
+}
+
+box processing {
+  column 50 to 80
+  lanes actionscript to webhook
+  label "API Processing & Webhook"
+  style dashed
+  color blue
+}
+
+box automation {
+  column 90 to 130
+  lanes gitlab
+  label "GitLab Automation"
+  style solid
+  color orange
+}
+
+box execution {
+  column 140 to 150
+  lanes terraform to vm
+  label "Terraform Apply"
+  style solid
+  color purple
+}

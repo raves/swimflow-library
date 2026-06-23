@@ -1,0 +1,154 @@
+// IBM Turbonomic ARM - Product Walkthrough
+// Source: https://www.ibm.com/docs/en/tarm/8.18.x?topic=started-product-walkthrough
+
+diagram "Turbonomic 30-Day Trial Walkthrough" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define swimlanes
+lane user { label "Trial User" color blue }
+lane platform { label "Turbonomic" color green }
+lane cloud { label "Cloud Platform" color purple }
+lane billing { label "Billing" color amber }
+
+// Step 0: Trial Setup
+node user.signup at 10 "Sign Up for Demo"
+node user.login at 20 "Log In"
+node platform.ready at 20 "Platform Ready"
+node platform.banner at 30 "Show Trial Banner"
+node user.tour at 30 "View Product Tour"
+
+// Step 1: Connect Cloud Service
+node user.connect at 40 "Connect Cloud"
+node cloud.auth at 40 "Authenticate"
+node cloud.scan at 50 "Discover Resources"
+node platform.receive at 50 "Receive Data"
+node platform.analyze at 60 "Analyze (20-30 min)"
+node billing.setup at 60 "Connect Billing"
+node platform.dashboard at 70 "Build Dashboard"
+
+// Step 2: Take First Action
+node platform.recommend at 80 "Generate Actions"
+node user.review at 80 "Review Dashboard"
+node user.action1 at 90 "Take First Action"
+node cloud.execute at 90 "Execute Change"
+node platform.monitor at 100 "Monitor Results"
+
+// Step 3: Take More Actions
+node user.more at 110 "Take More Actions"
+node user.automate at 120 "Enable Automation"
+node platform.continuous at 120 "Continuous Optimization"
+
+// Step 4: Park Resources
+node user.parking at 130 "Configure Parking"
+node platform.identify at 130 "Identify Idle Resources"
+node cloud.park at 140 "Stop Resources"
+node billing.save at 140 "Track Savings"
+
+// Step 5: Review Value
+node platform.track at 150 "Track Performance"
+node user.value at 150 "Review Value"
+node platform.report at 160 "Generate Report"
+
+// Step 6: Contact Sales
+node user.contact at 170 "Contact Sales"
+node platform.demo at 170 "Provide Demo"
+node platform.license at 180 "Discuss Licensing"
+
+// Flows - Trial Setup
+flow signup -> login
+flow login -> ready
+flow ready -> banner
+flow banner -> tour
+
+// Flows - Connect Cloud
+flow tour -> connect label "Step 1"
+flow connect -> auth
+flow auth -> scan
+flow scan -> receive
+flow receive -> analyze
+flow analyze -> dashboard
+flow scan -> setup
+flow setup -> dashboard
+
+// Flows - First Action
+flow dashboard -> recommend label "Step 2"
+flow recommend -> review
+flow review -> action1
+flow action1 -> execute
+flow execute -> monitor
+
+// Flows - More Actions
+flow monitor -> more label "Step 3"
+flow more -> automate
+flow automate -> continuous
+
+// Flows - Parking
+flow continuous -> parking label "Step 4"
+flow parking -> identify
+flow identify -> park
+flow park -> save
+
+// Flows - Review Value
+flow save -> track label "Step 5"
+flow track -> value
+flow value -> report
+
+// Flows - Contact Sales
+flow report -> contact label "Step 6"
+flow contact -> demo
+flow demo -> license
+
+// Highlight key phases
+box setup {
+  column 10 to 30
+  lanes user to platform
+  style solid
+  label "Trial Setup"
+  color blue
+}
+
+box connect {
+  column 40 to 70
+  lanes user to billing
+  style dashed
+  label "Step 1: Connect"
+  color purple
+}
+
+box optimize {
+  column 80 to 120
+  lanes platform to cloud
+  style solid
+  label "Steps 2-3: Optimize"
+  color green
+}
+
+box savings {
+  column 130 to 160
+  lanes user to billing
+  style dashed
+  label "Steps 4-5: Save & Review"
+  color amber
+}
+
+box sales {
+  column 170 to 180
+  lanes user to platform
+  style dotted
+  label "Step 6: Sales"
+  color indigo
+}
+
+// Add helpful notes
+note above signup "IBM website or AWS"
+note above connect "AWS, Azure, GCP, K8s"
+note above analyze "20-30 minutes"
+note above action1 "try.turbonomic.io/app"
+note above automate "Comply with SLAs"
+note above park "Stop idle resources"
+note above value "Track improvements"
+note above contact "Personalized demo"

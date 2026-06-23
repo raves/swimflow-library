@@ -1,0 +1,42 @@
+diagram "Scenario: Basic automation, send to Slack, execute natively"
+
+description top color blue {
+Given an automation policy is defined
+And a before non-critical task to trigger a Webhook to post a Slack message
+And an after non-critical task to trigger a Webhook to post a Slack message
+And an execution schedule configured
+When an action is generated
+And it is in the scope of the automation policy
+And no failures are encountered
+Then the following swimlane describes the experience of all participants
+}
+
+options {
+  theme light
+  coloredNodes true
+  compactMode true
+}
+
+lane Policy { color blue }
+lane Scheduler { color green }
+lane Executor { color purple }
+lane Slack { color amber }
+
+node Policy.define "Define Policy"
+node Policy.scope "Check Scope"
+node Scheduler.schedule "Configure Schedule"
+node Scheduler.trigger "Trigger Action"
+node Executor.before at 3 "Before Task"
+node Slack.notify1 at 3 "Send Message"
+node Executor.execute at 4 "Execute Action"
+node Executor.after at 5 "After Task"
+node Slack.notify2 at 5 "Send Message"
+
+flow define -> scope
+flow scope -> schedule
+flow schedule -> trigger
+flow trigger -> before
+flow before -> notify1
+flow notify1 -> execute
+flow execute -> after
+flow after -> notify2

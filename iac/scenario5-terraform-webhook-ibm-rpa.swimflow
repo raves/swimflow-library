@@ -1,0 +1,125 @@
+// Scenario 5: Terraform Target + Webhooks + IBM Runbook Automation (On-Prem)
+
+diagram "Terraform Target + Webhooks + IBM RPA" {
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define lanes
+lane turbonomic { label "Turbonomic" color green }
+lane terraform { label "Terraform" color purple }
+lane webhook { label "Webhook" color cyan }
+lane ibmrpa { label "IBM RPA" color blue }
+lane onprem { label "On-Prem Systems" color slate }
+lane vm { label "AWS EC2 VM" color gray }
+
+// VM and Turbonomic monitoring
+node vm.running at 10 "Workload Running"
+node turbonomic.detect at 10 "Detect Optimization"
+node turbonomic.action at 20 "Generate Scaling Action"
+node turbonomic.target at 30 "Add Terraform Target"
+node turbonomic.context at 40 "Identify Resource Context"
+node turbonomic.trigger at 50 "Trigger Webhook"
+
+// Webhook processing
+node webhook.receive at 50 "Receive Action Data"
+node webhook.extract at 60 "Extract Terraform Context"
+node webhook.route at 70 "Route to IBM RPA"
+
+// IBM RPA processing
+node ibmrpa.receive at 70 "Receive Runbook Request"
+node ibmrpa.determine at 80 "Determine Environment"
+node ibmrpa.execute at 90 "Execute Runbook"
+node ibmrpa.connect at 100 "Connect to On-Prem"
+
+// On-prem processing
+node onprem.validate at 100 "Validate Access"
+node onprem.retrieve at 110 "Retrieve Terraform State"
+node onprem.process at 120 "Process Action"
+
+// IBM RPA updates
+node ibmrpa.update at 130 "Update Terraform Config"
+node ibmrpa.commit at 140 "Commit Changes"
+
+// Terraform execution
+node terraform.plan at 150 "Plan Execution"
+node terraform.apply at 160 "Apply Configuration"
+
+// VM optimized
+node vm.resized at 160 "VM Resized"
+node vm.optimized at 170 "Optimized State"
+
+// Completion
+node ibmrpa.status at 180 "Update Runbook Status"
+node ibmrpa.notify at 190 "Notify Stakeholders"
+node onprem.cmdb at 190 "Update CMDB"
+node onprem.audit at 200 "Audit Log"
+
+// Flows
+flow running -> detect
+flow detect -> action label "Opportunity Found"
+flow action -> target
+flow target -> context label "Discover IaC Resources"
+flow context -> trigger label "Extract Resource Details"
+flow trigger -> receive
+flow receive -> extract label "Parse Payload"
+flow extract -> route label "Get Resource Context"
+flow route -> receive label "Forward to RPA"
+flow receive -> determine label "RPA Provisions Targets"
+flow determine -> execute label "SaaS or Self-Hosted"
+flow execute -> connect label "Start Workflow"
+flow connect -> validate
+flow validate -> retrieve label "Authenticate"
+flow retrieve -> process label "Access State"
+flow process -> update label "Evaluate Recommendation"
+flow update -> commit label "Modify instance_type"
+flow commit -> plan label "Push to VCS"
+flow plan -> apply label "terraform plan"
+flow apply -> resized label "terraform apply"
+flow resized -> optimized
+flow optimized -> status label "Log Success"
+flow status -> notify
+flow notify -> cmdb label "Send Notification"
+flow cmdb -> audit label "Record Change"
+
+// Boxes for phases
+box discovery {
+  column 10 to 40
+  lanes turbonomic to vm
+  label "Discovery & Context"
+  style solid
+  color green
+}
+
+box webhook {
+  column 50 to 70
+  lanes webhook
+  label "Webhook Processing"
+  style dashed
+  color cyan
+}
+
+box automation {
+  column 70 to 140
+  lanes ibmrpa to onprem
+  label "IBM RPA & On-Prem Processing"
+  style solid
+  color blue
+}
+
+box execution {
+  column 150 to 170
+  lanes terraform to vm
+  label "Terraform Apply"
+  style solid
+  color purple
+}
+
+box completion {
+  column 180 to 200
+  lanes ibmrpa to onprem
+  label "Logging & Notification"
+  style dotted
+  color slate
+}

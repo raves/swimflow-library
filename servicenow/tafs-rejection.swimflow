@@ -1,0 +1,67 @@
+// IBM Turbonomic ARM for ServiceNow - Action Rejection Scenario
+
+diagram "TAFS: Action Rejection" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color red {
+Scenario: Action is rejected by change manager
+  Given Turbonomic generates an optimization action
+  When the action is sent to ServiceNow for approval
+  And the change manager reviews the change request
+  Then the change manager rejects the action with a reason
+  And ServiceNow notifies Turbonomic of the rejection
+  And Turbonomic marks the action as REJECTED
+}
+
+// Define actors as lanes
+lane turbonomic { label "Turbonomic ARM" color green }
+lane servicenow { label "ServiceNow" color orange }
+lane changeManager { label "Change Manager" color blue }
+
+// States and transitions
+node turbonomic.detect at 10 "Detect Opportunity"
+node turbonomic.generate at 20 "Generate Action"
+node turbonomic.send at 30 "Send to ServiceNow"
+
+node servicenow.receive at 30 "Receive Action"
+node servicenow.create at 40 "Create Change Request"
+node servicenow.evaluate at 50 "Evaluate Policy"
+node servicenow.pending at 60 "Pending Approval"
+node servicenow.rejected at 80 "Rejected"
+node servicenow.notify at 90 "Notify Turbonomic"
+node servicenow.close at 100 "Close Change Request"
+
+node changeManager.notify at 60 "Receive Notification"
+node changeManager.review at 70 "Review Change"
+node changeManager.reject at 80 "Reject Change"
+
+node turbonomic.receive at 90 "Receive Rejection"
+node turbonomic.update at 100 "Update State"
+node turbonomic.log at 110 "Log Reason"
+
+// Flows showing rejection path
+flow detect -> generate
+flow generate -> send
+flow send -> receive
+flow receive -> create
+flow create -> evaluate
+flow evaluate -> pending label "Policy: Manual"
+flow pending -> notify
+flow notify -> review
+flow review -> reject label "User Action"
+flow reject -> rejected
+flow rejected -> notify
+flow notify -> receive
+flow receive -> update
+flow update -> log
+flow rejected -> close style dashed
+
+note above detect "Storage optimization"
+note above pending "Awaiting approval"
+note above reject "Reason: Maintenance window"
+note above update "Action marked REJECTED"
+note above log "Store rejection reason"

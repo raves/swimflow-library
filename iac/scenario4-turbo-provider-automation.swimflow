@@ -1,0 +1,127 @@
+// Scenario 4: Turbonomic Provider + Terraform Target (Automated with Scheduling)
+
+diagram "Turbonomic Provider + Terraform Target (Automated)" {
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define lanes
+lane turbonomic { label "Turbonomic" color green }
+lane provider { label "Turbo Provider" color emerald }
+lane terraform { label "Terraform" color purple }
+lane schedule { label "Policy Schedule" color amber }
+lane vm { label "AWS EC2 VM" color gray }
+
+// VM and Turbonomic monitoring
+node vm.running at 10 "Workload Running"
+node turbonomic.monitor at 10 "Continuous Monitoring"
+node turbonomic.action at 20 "Generate Scaling Action"
+node turbonomic.target at 30 "Add Terraform Target"
+node turbonomic.filter at 40 "Configure IaC Filter"
+node turbonomic.policy at 50 "Create Policy"
+
+// Policy scheduling
+node schedule.define at 50 "Define Schedule"
+node schedule.wait at 60 "Wait for Window"
+
+// Automation options
+node turbonomic.option1 at 70 "Option 1: IaC Filter"
+node turbonomic.execute at 80 "Execute Action"
+
+// Provider configuration
+node provider.configured at 90 "Provider Configured"
+node provider.datasource at 100 "Data Source Active"
+
+// Provider options
+node provider.option2 at 110 "Option 2: 24hr Validation"
+node provider.healthcheck at 120 "Health Check Mode"
+node provider.display at 130 "Display Recommendations"
+
+node provider.option3 at 140 "Option 3: Scheduled Job"
+node provider.cronjob at 150 "Cron/Scheduled Job"
+node provider.fetch at 160 "Fetch Optimal Values"
+node provider.align at 170 "Align with Policy Schedule"
+
+// Terraform execution
+node terraform.receive at 180 "Receive Optimal Values"
+node terraform.plan at 190 "Plan Execution"
+node terraform.apply at 200 "Apply Configuration"
+
+// VM optimized
+node vm.resized at 200 "VM Resized"
+node vm.optimized at 210 "Optimized State"
+node vm.continuous at 220 "Continuous Optimization"
+
+// Next cycle
+node provider.nextcycle at 230 "Next Cycle"
+node schedule.nextwindow at 230 "Next Window Opens"
+
+// Flows
+flow running -> monitor
+flow monitor -> action label "Detect Opportunity"
+flow action -> target
+flow target -> filter label "Optional Discovery"
+flow filter -> policy label "Scope to IaC Resources"
+flow policy -> define
+flow define -> wait label "Set Automation Windows"
+flow wait -> option1 label "Policy Active"
+flow option1 -> execute label "Automate in Turbo"
+flow execute -> configured
+flow configured -> datasource label "turbonomic_action"
+flow datasource -> option2
+flow option2 -> healthcheck label "Validation Mode"
+flow healthcheck -> display label "Show Optimal Values"
+flow display -> option3
+flow option3 -> cronjob label "Scheduled Execution"
+flow cronjob -> fetch label "Run on Schedule"
+flow fetch -> align label "Query Turbonomic"
+flow align -> receive label "During Policy Window"
+flow receive -> plan label "instance_type, vcpu, memory"
+flow plan -> apply label "terraform plan"
+flow apply -> resized label "terraform apply"
+flow resized -> optimized
+flow optimized -> continuous label "Provider Delivers Values"
+flow continuous -> nextcycle
+flow nextcycle -> nextwindow label "Wait for Next Window"
+
+// Boxes for phases
+box monitoring {
+  column 10 to 50
+  lanes turbonomic to vm
+  label "Monitoring & Policy Setup"
+  style solid
+  color green
+}
+
+box scheduling {
+  column 50 to 80
+  lanes schedule to turbonomic
+  label "Policy Scheduling & Execution"
+  style dashed
+  color amber
+}
+
+box provider_options {
+  column 90 to 170
+  lanes provider
+  label "Provider Automation Options"
+  style solid
+  color emerald
+}
+
+box execution {
+  column 180 to 220
+  lanes terraform to vm
+  label "Terraform Apply & Optimization"
+  style solid
+  color purple
+}
+
+box continuous {
+  column 230 to 230
+  lanes provider to schedule
+  label "Next Cycle"
+  style dotted
+  color gray
+}

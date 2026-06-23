@@ -1,0 +1,119 @@
+// Scenario 3: Terraform Target + ServiceNow CR Workflow (Manual Processing)
+
+diagram "Terraform Target + ServiceNow CR Workflow" {
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+// Define lanes
+lane turbonomic { label "Turbonomic" color green }
+lane terraform { label "Terraform" color purple }
+lane servicenow { label "ServiceNow" color red }
+lane changemgr { label "Change Manager" color amber }
+lane developer { label "Developer" color blue }
+lane vm { label "AWS EC2 VM" color gray }
+
+// VM and Turbonomic monitoring
+node vm.running at 10 "Workload Running"
+node turbonomic.detect at 10 "Detect Optimization"
+node turbonomic.action at 20 "Generate Scaling Action"
+node turbonomic.target at 30 "Add Terraform Target"
+node turbonomic.context at 40 "Identify Code Context"
+node turbonomic.create at 50 "Create ServiceNow CR"
+
+// ServiceNow CR creation
+node servicenow.cr at 50 "New Change Request"
+node servicenow.tfcontext at 60 "Add Terraform Context"
+node servicenow.impact at 70 "Add Impact Analysis"
+node servicenow.assign at 80 "Assign to Change Manager"
+
+// Change Manager approval
+node changemgr.review at 80 "Review CR"
+node changemgr.assess at 90 "Assess Risk"
+node changemgr.approve at 100 "Approve CR"
+
+// ServiceNow workflow
+node servicenow.trigger at 100 "Trigger Workflow"
+node servicenow.assigndev at 110 "Assign to Developer"
+
+// Developer implementation
+node developer.receive at 110 "Review Assignment"
+node developer.decision at 120 "Decision Point"
+node developer.manual at 130 "Manual Code Change"
+node developer.update at 140 "Update .tf Files"
+node developer.commit at 150 "Commit to Repository"
+
+// Terraform execution
+node terraform.plan at 160 "Plan Execution"
+node terraform.apply at 170 "Apply Configuration"
+
+// VM optimized
+node vm.resized at 170 "VM Resized"
+node vm.optimized at 180 "Optimized State"
+
+// Close CR
+node developer.updatecr at 180 "Update CR"
+node servicenow.close at 190 "Close CR"
+node servicenow.cmdb at 200 "Update CMDB"
+
+// Flows
+flow running -> detect
+flow detect -> action label "Opportunity Found"
+flow action -> target
+flow target -> context label "Discover IaC Resources"
+flow context -> create label "Extract Resource Details"
+flow create -> cr
+flow cr -> tfcontext label "Resource & Config"
+flow tfcontext -> impact label "Cost Savings & Risk"
+flow impact -> assign
+flow assign -> review
+flow review -> assess label "Evaluate Request"
+flow assess -> approve label "Authorize"
+flow approve -> trigger
+flow trigger -> assigndev label "Route to Team"
+flow assigndev -> receive
+flow receive -> decision label "Evaluate Options"
+flow decision -> manual label "Implement Change"
+flow manual -> update label "Modify instance_type"
+flow update -> commit label "Push Changes"
+flow commit -> plan
+flow plan -> apply label "terraform plan"
+flow apply -> resized label "terraform apply"
+flow resized -> optimized
+flow optimized -> updatecr label "Document"
+flow updatecr -> close
+flow close -> cmdb label "Record Change"
+
+// Boxes for phases
+box discovery {
+  column 10 to 40
+  lanes turbonomic to vm
+  label "Discovery & Context"
+  style solid
+  color green
+}
+
+box approval {
+  column 50 to 100
+  lanes servicenow to changemgr
+  label "CR Creation & Approval"
+  style dashed
+  color red
+}
+
+box implementation {
+  column 110 to 150
+  lanes servicenow to developer
+  label "Developer Implementation"
+  style solid
+  color blue
+}
+
+box execution {
+  column 160 to 200
+  lanes terraform to servicenow
+  label "Terraform Apply & Closure"
+  style solid
+  color purple
+}

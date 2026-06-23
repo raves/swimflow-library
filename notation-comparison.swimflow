@@ -1,0 +1,40 @@
+// Side-by-side comparison of all node notation styles
+description "Longhand vs Shorthand notation examples"
+
+options {
+  theme light
+  coloredNodes true
+}
+
+// Three lanes to demonstrate each style
+lane LonghandStyle { color blue }
+lane ShorthandExplicit { color green }
+lane ShorthandAuto { color purple }
+
+// LONGHAND STYLE: node <id> in <lane> at <column> "Label"
+// Most verbose, but very explicit about everything
+node step1 in LonghandStyle at 1 "Initialize"
+node step2 in LonghandStyle at 2 "Process"
+node step3 in LonghandStyle at 3 "Complete"
+
+// SHORTHAND WITH EXPLICIT COLUMN: node <lane>.<id> at <column> "Label"
+// Shorter syntax, still explicit about column placement
+node ShorthandExplicit.init at 1 "Initialize"
+node ShorthandExplicit.proc at 2 "Process"
+node ShorthandExplicit.done at 3 "Complete"
+
+// SHORTHAND WITH AUTO-COLUMN: node <lane>.<id> "Label"
+// Shortest syntax, columns assigned automatically (1, 2, 3...)
+node ShorthandAuto.init "Initialize"
+node ShorthandAuto.proc "Process"
+node ShorthandAuto.done "Complete"
+
+// All three styles produce the same visual result!
+// Choose based on your preference:
+// - Longhand: Maximum clarity and explicitness
+// - Shorthand + at: Balance of brevity and control
+// - Shorthand auto: Maximum brevity for sequential flows
+
+// Connect the flows
+flow step1 -> step2 -> step3
+flow init -> proc -> done

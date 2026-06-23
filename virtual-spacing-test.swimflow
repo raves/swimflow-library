@@ -1,0 +1,24 @@
+// Clean test of virtual column spacing
+// Testing if column 15 appears between 10 and 20
+
+diagram "Virtual Spacing Test" {
+  theme light
+  coloredNodes true
+  columnSpacing 10
+}
+
+lane frontend { label "Frontend" color blue }
+lane backend { label "Backend" color green }
+
+// Original nodes at 10, 20, 30
+node frontend.a at 10 "Column 10"
+node frontend.b at 20 "Column 20"
+node frontend.c at 30 "Column 30"
+
+// Insert at column 15 (should appear between 10 and 20)
+node backend.inserted at 15 "Column 15 - Inserted"
+
+// Flows to verify positioning
+flow a -> inserted
+flow inserted -> b
+flow b -> c

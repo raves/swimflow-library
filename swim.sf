@@ -1,0 +1,60 @@
+diagram "ServiceNow: Approved path" {
+  columnSpacing 10
+//  theme dark
+//  compactMode true
+  coloredNodes true
+// showColumnGuides true
+//  laneHeight 100
+//  nodeSize small
+}
+
+description {
+Given an action exists
+
+}
+
+lane ui { label "UI: Action Details" }
+lane action { label "Action" colour green }
+lane approvals { label "ServiceNow: Approvals" colour orange }
+lane changerequest { label "UI: Change Record" }
+lane approver { label "Person: CR Approver" }
+
+// action
+node action.analysis
+node action.ready
+node action.queued at 3
+node action.beforeexec
+node action.inprogress
+node action.succeeded
+flow analysis > ready > queued > beforeexec > inprogress > succeeded style dashed
+flow ready > created
+
+// approvals 
+node approvals.created at 2
+node approvals.waiting1 at 3 "WAITING_FOR_ CR_SCHEDULE"
+node approvals.scheduled
+node approvals.waiting2 "WAITING_FOR_EXEC"
+node approvals.succeeded2
+flow created > waiting1 > scheduled > waiting2 > succeeded2
+flow waiting1 > queued style dashed 
+flow scheduled > beforeexec style dashed
+
+// approver
+node approver.approve at 3
+flow approve > waiting1
+
+node ui.crid "CR ID"
+node ui.waitingapproval "Waiting for approval"
+
+node changerequest.new
+node changerequest.assess
+node changerequest.authorize
+node changerequest.scheduled
+node changerequest.implement
+
+box changewindow {
+  from column 3 to 5
+  lanes action, approvals, changerequest, approver
+  style dotted
+  label "Change plan window"
+}

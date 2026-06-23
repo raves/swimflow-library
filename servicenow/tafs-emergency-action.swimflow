@@ -1,0 +1,88 @@
+// IBM Turbonomic ARM for ServiceNow - Emergency Action Execution
+
+diagram "TAFS: Emergency Action - Expedited Approval" {
+  columnSpacing 10
+  theme light
+  coloredNodes true
+  nodeSize medium
+}
+
+description top color red {
+Scenario: Critical action requires immediate execution
+  Given Turbonomic detects a critical performance issue
+  When an emergency action is generated
+  And the action is marked as high priority
+  Then ServiceNow creates an emergency change request
+  And the emergency change board is notified immediately
+  And expedited approval is granted
+  And the action is executed immediately without waiting for a change window
+  And post-execution review is conducted
+}
+
+// Define actors as lanes
+lane turbonomic { label "Turbonomic ARM" color green }
+lane servicenow { label "ServiceNow" color orange }
+lane emergencyBoard { label "Emergency Change Board" color red }
+lane target { label "Target System" color purple }
+lane operations { label "Operations Team" color cyan }
+
+// States and transitions
+node turbonomic.alert at 10 "Critical Alert"
+node turbonomic.generate at 20 "Generate Emergency Action"
+node turbonomic.send at 30 "Send with High Priority"
+
+node servicenow.receive at 30 "Receive Emergency Action"
+node servicenow.emergency at 40 "Create Emergency Change"
+node servicenow.escalate at 50 "Escalate to ECB"
+node servicenow.approved at 70 "Emergency Approved"
+node servicenow.execute at 80 "Execute Immediately"
+node servicenow.complete at 90 "Mark Complete"
+node servicenow.review at 100 "Post-Execution Review"
+
+node emergencyBoard.notify at 50 "Emergency Notification"
+node emergencyBoard.assess at 60 "Rapid Assessment"
+node emergencyBoard.approve at 70 "Approve Emergency"
+
+node operations.alert at 50 "Receive Alert"
+node operations.standby at 60 "Stand By"
+node operations.monitor at 80 "Monitor Execution"
+node operations.verify at 90 "Verify Resolution"
+
+node target.critical at 40 "Critical State"
+node target.apply at 80 "Apply Emergency Fix"
+node target.stabilize at 90 "Stabilize System"
+
+node turbonomic.receive at 90 "Receive Result"
+node turbonomic.update at 100 "Update State"
+node turbonomic.validate at 110 "Validate Resolution"
+
+// Flows showing emergency execution path
+flow alert -> generate label "Critical Issue"
+flow generate -> send
+flow send -> receive
+flow receive -> emergency
+flow emergency -> critical
+flow emergency -> escalate
+flow escalate -> notify
+flow escalate -> alert
+flow notify -> assess
+flow alert -> standby
+flow assess -> approve label "Expedited"
+flow approve -> approved
+flow approved -> execute
+flow execute -> apply
+flow execute -> monitor
+flow apply -> stabilize
+flow stabilize -> verify
+flow verify -> complete
+flow complete -> receive
+flow receive -> update
+flow update -> validate
+flow complete -> review style dashed
+
+note above alert "Performance degradation"
+note above emergency "Priority: CRITICAL"
+note above assess "15-minute review"
+note above execute "No change window required"
+note above review "Document lessons learned"
+note above validate "Issue resolved"
