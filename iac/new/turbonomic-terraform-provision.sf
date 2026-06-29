@@ -1,0 +1,47 @@
+diagram "Turbonomic Terraform Provisioning"
+
+
+description top color blue {
+Scenario: Turbonomic Terraform Provisioning
+Given cloud resources are managed by Terraform
+And VCS Workspaces are used to manage Terraform state
+And Turbonomic is optimising the resources
+When continuous optimisation is required
+Then Turbonomic Terraform Provisioning is used
+}
+
+lane turbonomic {label "Turbonomic" colour green }
+lane terraform {label "Terraform" colour purple }
+lane vcs {label "VCS" colour yellow }
+
+node terraform.create at 110 "Create Team/Group Token"
+node terraform.plan at 300 "Plan"
+node terraform.apply at 310 "Apply"
+flow plan > apply
+
+node vcs.identify at 100 "Identify Turbonomic Provider placement"
+node vcs.branch at 110 "Add Turbonomic Provider data source"
+node vcs.commit at 120 "Commit Changes"
+node vcs.push at 130 "Push and Merge Changes"
+flow identify > branch > commit > push
+
+node turbonomic.cloudtarget at 100 "Add cloud targets"
+node turbonomic.tftarget at 110 "Add Terraform target"
+node turbonomic.correlation at 120 "Correlate resources"
+node turbonomic.analysis at 240 "Continuous Optimisation Analysis"
+node turbonomic.decision at 250 "Optimisation Decision"
+flow cloudtarget -> tftarget -> correlation -> analysis -> decision
+
+flow create > tftarget style dotted 
+
+box Provisioning {
+    label "Provisioning"
+    from column 100 to 130
+    lanes turbonomic to vcs
+    labelPosition top
+}
+
+
+
+
+

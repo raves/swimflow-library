@@ -1,0 +1,37 @@
+diagram "Turbonomic Terraform Provisioning"
+
+
+description top color blue {
+Scenario: Turbonomic Terraform Provisioning
+Given cloud resources are managed by Terraform
+And VCS Workspaces are used to manage Terraform state
+And Turbonomic is optimising the resources
+When continuous optimisation is required
+Then Turbonomic Terraform Provisioning is used
+}
+
+lane turbonomic {label "Turbonomic" colour green }
+lane terraform {label "Terraform" colour purple }
+lane vcs {label "VCS" colour yellow }
+lane reviewer { label "Reviewer" colour blue }
+
+node turbonomic.analysis at 100 "Continuous Optimisation Analysis"
+node turbonomic.decision at 110 "Optimisation Decision"
+flow analysis -> decision
+
+node terraform.plan at 300 "Plan"
+node terraform.apply at 310 "Apply"
+flow plan > apply
+
+node vcs.commit at 120 "Commit Changes"
+node vcs.push at 130 "Push and Merge Changes"
+flow commit > push
+
+node reviewer.review at 100 "Review Changes"
+node reviewer.approve at 110 "Approve Changes"
+flow review > approve
+
+// Cross lane flows
+
+
+
